@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Calculator</title>
+  <style>
+    body {
+      background: #dfe7e4;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    .calculator {
+      background: #1f3a3d;
+      width: 280px;
+      margin: 50px auto;
+      padding: 15px;
+      border-radius: 10px;
+    }
+    #display {
+      width: 90%;
+      font-size: 28px;
+      text-align: right;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    button {
+      width: 60px;
+      height: 50px;
+      margin: 3px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .big {
+      width: 128px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <input type="text" id="display" readonly>
+
+    <button class="big">C</button>
+    <button>⌫</button>
+    <button>÷</button>
+
+    <button>7</button>
+    <button>8</button>
+    <button>9</button>
+    <button>×</button>
+
+    <button>4</button>
+    <button>5</button>
+    <button>6</button>
+    <button>-</button>
+
+    <button>1</button>
+    <button>2</button>
+    <button>3</button>
+    <button>+</button>
+
+    <button class="big">0</button>
+    <button>.</button>
+    <button>=</button>
+  </div>
+
+  <script>
+    var display = document.getElementById("display");
+    var buttons = document.getElementsByTagName("button");
+
+    var firstNum = "";
+    var secondNum = "";
+    var operator = "";
+
+    // add click event on every button
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].onclick = function () {
+        buttonClick(this.innerText);
+      };
+    }
+
+    function buttonClick(value) {
+      if (value == "C") {
+        firstNum = "";
+        secondNum = "";
+        operator = "";
+      }
+      else if (value == "⌫") {
+        // remove last thing typed
+        if (secondNum != "") {
+          secondNum = secondNum.slice(0, -1);
+        } else if (operator != "") {
+          operator = "";
+        } else {
+          firstNum = firstNum.slice(0, -1);
+        }
+      }
+      else if (value == "=") {
+        calculate();
+      }
+      else if (value == "+" || value == "-" || value == "×" || value == "÷") {
+        if (firstNum == "" || firstNum == "Error") {
+          return;
+        }
+        if (secondNum != "") {
+          calculate();   // for cases like 2+3+4
+        }
+        if (firstNum != "Error") {
+          operator = value;
+        }
+      }
+      else {
+        // number or dot
+        if (firstNum == "Error") {
+          firstNum = "";
+        }
+        if (operator == "") {
+          firstNum = addDigit(firstNum, value);
+        } else {
+          secondNum = addDigit(secondNum, value);
+        }
+      }
+
+      display.value = firstNum + operator + secondNum;
+    }
+
+    function addDigit(num, value) {
+      // don't allow two dots
+      if (value == "." && num.includes(".")) {
+        return num;
+      }
+      return num + value;
+    }
+
+    function calculate() {
+      if (operator == "" || secondNum == "") {
+        return;
+      }
+
+      var a = Number(firstNum);
+      var b = Number(secondNum);
+      var result;
+
+      switch (operator) {
+        case "+":
+          result = a + b;
+          break;
+        case "-":
+          result = a - b;
+          break;
+        case "×":
+          result = a * b;
+          break;
+        case "÷":
+          if (b == 0) {
+            result = "Error";
+          } else {
+            result = a / b;
+          }
+          break;
+      }
+
+      // fixes answers like 0.30000000000000004
+      if (result != "Error") {
+        result = Number(result.toFixed(8));
+      }
+
+      firstNum = String(result);
+      secondNum = "";
+      operator = "";
+    }
+  </script>
+
+</body>
+</html>
